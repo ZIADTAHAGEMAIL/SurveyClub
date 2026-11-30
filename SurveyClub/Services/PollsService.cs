@@ -1,81 +1,52 @@
-﻿//using SurveyClub.Models;
-
-//namespace SurveyClub.Services
-//{
-//    public class PollsService(AppDbContext context) : IPollsService
-//    {
-//        private readonly AppDbContext context=context;
-
-
-
-//         IEnumerable<Polls> IPollsService.getAll()
-//        {
-//            return context.Polls;
-//        }
-
-//        public Polls? getById(int id)
-//        {
-//            return context.Polls.FirstOrDefault(item => item.Id == id);
-//        }
-//    }
-//}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+﻿using Azure.Core;
 using Microsoft.EntityFrameworkCore;
+using SurveyClub.DTOs.Request;
+using SurveyClub.DTOs.Response;
+using SurveyClub.Mapping;
 using SurveyClub.Models;
 using SurveyClub.Repos;
 
 namespace SurveyClub.Services
 {
-    public class PollsService(IGlobalRepo<Polls> repo) : IGlobalService<Polls>
+    public class PollsService(IGlobalRepo<Polls> repo) : IPollsService
     {
         //private readonly AppDbContext context = context;
         private readonly IGlobalRepo<Polls> repo=repo;
 
 
-        
 
-        public async Task<IEnumerable<Polls>> GetAllAsync()
+        public async Task<IEnumerable<PollResponse>> getAll()
         {
-           return    await repo.GetAllAsync();
+            var res = await repo.GetAllAsync();
+            return res.ToPollResponseList();
         }
 
-        public async Task<Polls?> GetByIdAsync(int id)
+        public async Task<PollResponse?> getById(int id)
         {
-            return await repo.GetByIdAsync(id);
-
+            var res = await repo.GetByIdAsync(id);
+            if (res is null) return null;
+            return res.ToPollResponse();
         }
 
-        public async Task<Polls> AddAsync(Polls entity)
+        public async Task<PollResponse> add(PollRequest poll)
         {
-          return await repo.AddAsync(entity);
+            var res = await repo.AddAsync(poll.ToPoll());
+            return res.ToPollResponse();
         }
 
-        public async Task UpdateAsync(Polls entity)
+        public async Task<PollResponse> update(int id, PollRequest request)
         {
+            var entity = request.ToPoll();
+            // لو محتاج تظبط الـ Id قبل التعديل:
+            // entity.Id = id; 
             await repo.UpdateAsync(entity);
+            return entity.ToPollResponse();
+
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> delete(int id)
         {
-          return  await repo.DeleteAsync(id);
+           return   await repo.DeleteAsync(id);
         }
-
-        
     }
 }

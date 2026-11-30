@@ -19,8 +19,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // تسجيل الـ Generic Repository (Open Generic)
 builder.Services.AddScoped(typeof(IGlobalRepo<>), typeof(GlobalRepo<>));
-builder.Services.AddScoped(typeof(IGlobalService<>), typeof(GlobalService<>));
-builder.Services.AddScoped<PollsService>();
+//builder.Services.AddScoped(typeof(IGlobalService<>), typeof(GlobalService<>));
+builder.Services.AddScoped<IPollsService,PollsService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

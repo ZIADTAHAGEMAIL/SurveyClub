@@ -1,5 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SurveyClub.DTOs.Request;
+using SurveyClub.DTOs.Response;
+using SurveyClub.Mapping;
 using SurveyClub.Models;
 using SurveyClub.Services;
 using System.Threading.Tasks;
@@ -8,39 +11,39 @@ namespace SurveyClub.Controller
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PollsController(PollsService service) : ControllerBase
+    public class PollsController(IPollsService service) : ControllerBase
     {
-        private readonly PollsService service = service;
+        private readonly IPollsService service = service;
         [HttpGet("All")]
         public async Task<IActionResult> all() {
 
-            var res=await service.GetAllAsync();
+            var res=await service.getAll();
             return res is null?Empty: Ok(res);
         
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> getById(int id)
         {
-            var res =await service.GetByIdAsync(id);
+            var res =await service.getById(id);
             return res is null?NotFound(): Ok(res);
 
 
         }
 
         [HttpPost]
-        public async Task<IActionResult> Add(Polls poll)
+        public async Task<IActionResult> Add(PollRequest pollRequest)
         {
-            var res= await service.AddAsync(poll);
+            var res= await service.add(pollRequest);
 
-            return Created();
+            return CreatedAtAction(nameof(getById), new { id = res.Id }, res);
 
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         public async Task <IActionResult>remove(int id)
         {
-            var deleted = await service.DeleteAsync(id);
+            var deleted = await service.delete(id);
             if (!deleted)
                 return NotFound();
 
